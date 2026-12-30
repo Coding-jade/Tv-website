@@ -27,16 +27,23 @@
         position: fixed;
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
+        width: 100vw;
+        height: 100vh;
         background: #000000;
+        overflow: hidden;
       }
 
+      /* Centered iframe that auto-scales to fill the screen */
       iframe {
-        width: 100%;
-        height: 100%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100vw;
+        height: 100vh;
         border: 0;
-        display: block;
+        transform-origin: center center;
+        transform: translate(-50%, -50%) scale(1.15); /* Default slight zoom to crop black bars */
+        transition: transform 0.3s ease;
       }
 
       /* Full-screen remote-friendly overlay */
@@ -66,7 +73,6 @@
         transition: transform 0.2s ease;
       }
 
-      /* Highlights clearly when selected with TV remote D-pad */
       #play-btn:focus,
       #play-btn:hover {
         transform: scale(1.08);
@@ -83,7 +89,7 @@
       </button>
     </div>
 
-    <!-- Full-Screen Video Player -->
+    <!-- Full-Screen Auto-Zoomed Video Player -->
     <div class="tv-container">
       <iframe
         id="tv-frame"
@@ -97,21 +103,40 @@
 
     <script>
       const embedUrl = "https://jcartoon.top/embed/live/mbc3-live-channel-hd";
+      const iframe = document.getElementById("tv-frame");
 
-      // Automatically focus the button for TV remotes
+      // Automatically calculates screen proportions to fill the entire TV without black bars
+      function autoZoomTV() {
+        const screenW = window.innerWidth;
+        const screenH = window.innerHeight;
+        const targetRatio = 16 / 9;
+        const currentRatio = screenW / screenH;
+
+        // Base zoom of 1.12 eliminates letterbox/pillarbox borders inside the stream
+        let zoomFactor = 1.12;
+
+        if (currentRatio > targetRatio) {
+          zoomFactor = (currentRatio / targetRatio) * 1.12;
+        } else if (currentRatio < targetRatio) {
+          zoomFactor = (targetRatio / currentRatio) * 1.12;
+        }
+
+        iframe.style.transform = `translate(-50%, -50%) scale(${zoomFactor.toFixed(2)})`;
+      }
+
       window.onload = function () {
         document.getElementById("play-btn").focus();
+        autoZoomTV();
       };
+
+      // Re-adjust zoom automatically if the TV browser changes resolution or fullscreen mode
+      window.addEventListener("resize", autoZoomTV);
 
       function startTV() {
         const overlay = document.getElementById("start-overlay");
-        const iframe = document.getElementById("tv-frame");
-
-        // Reloads the exact embed URL after user click to unlock audio permissions
         iframe.src = embedUrl;
-
-        // Hides the overlay
         overlay.style.display = "none";
+        autoZoomTV();
       }
     </script>
   </body>
