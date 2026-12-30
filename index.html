@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>قناة MBC 3</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        background-color: #000000;
+        overflow: hidden;
+        font-family: sans-serif;
+      }
+
+      .tv-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000000;
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+
+      /* Full-screen remote-friendly overlay */
+      #start-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.88);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+
+      #play-btn {
+        padding: 35px 70px;
+        font-size: 36px;
+        font-weight: bold;
+        color: #ffffff;
+        background-color: #e50914;
+        border: 5px solid #ffffff;
+        border-radius: 16px;
+        cursor: pointer;
+        outline: none;
+        transition: transform 0.2s ease;
+      }
+
+      /* Highlights clearly when selected with TV remote D-pad */
+      #play-btn:focus,
+      #play-btn:hover {
+        transform: scale(1.08);
+        background-color: #ff1e27;
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Big Remote Button Overlay -->
+    <div id="start-overlay">
+      <button id="play-btn" autofocus onclick="startTV()">
+        ▶ Watch with Sound
+      </button>
+    </div>
+
+    <!-- Full-Screen Video Player -->
+    <div class="tv-container">
+      <iframe
+        id="tv-frame"
+        src="https://jcartoon.top/embed/live/mbc3-live-channel-hd"
+        allowfullscreen
+        allow="autoplay; fullscreen; picture-in-picture"
+        title="قناة MBC 3"
+      >
+      </iframe>
+    </div>
+
+    <script>
+      const embedUrl = "https://jcartoon.top/embed/live/mbc3-live-channel-hd";
+
+      // Automatically focus the button for TV remotes
+      window.onload = function () {
+        document.getElementById("play-btn").focus();
+      };
+
+      function startTV() {
+        const overlay = document.getElementById("start-overlay");
+        const iframe = document.getElementById("tv-frame");
+
+        // Reloads the exact embed URL after user click to unlock audio permissions
+        iframe.src = embedUrl;
+
+        // Hides the overlay
+        overlay.style.display = "none";
+      }
+    </script>
+  </body>
+</html>
