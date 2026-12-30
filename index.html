@@ -16,8 +16,8 @@
 
       html,
       body {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
         background-color: #000000;
         overflow: hidden;
         font-family: sans-serif;
@@ -27,51 +27,45 @@
         position: fixed;
         top: 0;
         left: 0;
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
         background: #000000;
         overflow: hidden;
       }
 
+      /* Lightweight zoom using negative margins instead of GPU transform: scale() */
       iframe {
         position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 100vw;
-        height: 100vh;
+        top: -6%;
+        left: -6%;
+        width: 112%;
+        height: 112%;
         border: 0;
-        transform-origin: center center;
-        transform: translate(-50%, -50%) scale(1.12);
-        transition: transform 0.3s ease;
       }
 
-      /* Non-blocking countdown banner at the bottom */
+      /* Simple lightweight banner without heavy shadows */
       #start-overlay {
         position: fixed;
-        bottom: 40px;
+        bottom: 30px;
         left: 50%;
         transform: translateX(-50%);
-        background: rgba(0, 0, 0, 0.85);
+        background: #111111;
         border: 3px solid #e50914;
-        border-radius: 16px;
-        padding: 20px 45px;
+        border-radius: 12px;
+        padding: 16px 36px;
         color: #ffffff;
-        font-size: 28px;
+        font-size: 24px;
         font-weight: bold;
         text-align: center;
         z-index: 9999;
-        cursor: pointer;
-        box-shadow: 0 0 25px rgba(0, 0, 0, 0.9);
       }
     </style>
   </head>
   <body>
-    <!-- Auto-Hiding 3-Second Countdown Banner -->
     <div id="start-overlay" onclick="hideOverlay()">
       Starting TV in <span id="timer">3</span>s...
     </div>
 
-    <!-- Full-Screen Auto-Zoomed Video Player -->
     <div class="tv-container">
       <iframe
         id="tv-frame"
@@ -84,32 +78,16 @@
     </div>
 
     <script>
-      const iframe = document.getElementById("tv-frame");
       const overlay = document.getElementById("start-overlay");
       const timerText = document.getElementById("timer");
       let secondsLeft = 3;
 
-      function autoZoomTV() {
-        const screenW = window.innerWidth;
-        const screenH = window.innerHeight;
-        const targetRatio = 16 / 9;
-        const currentRatio = screenW / screenH;
-        let zoomFactor = 1.12;
-
-        if (currentRatio > targetRatio) {
-          zoomFactor = (currentRatio / targetRatio) * 1.12;
-        } else if (currentRatio < targetRatio) {
-          zoomFactor = (targetRatio / currentRatio) * 1.12;
-        }
-
-        iframe.style.transform = `translate(-50%, -50%) scale(${zoomFactor.toFixed(2)})`;
-      }
-
       function hideOverlay() {
-        overlay.style.display = "none";
+        if (overlay) {
+          overlay.remove(); // Completely removes element from TV memory
+        }
       }
 
-      // Countdown timer: automatically hides overlay after 3 seconds
       const countdown = setInterval(() => {
         secondsLeft--;
         if (secondsLeft > 0) {
@@ -120,14 +98,10 @@
         }
       }, 1000);
 
-      // Hide immediately if ANY key on the TV remote is pressed
       document.addEventListener("keydown", () => {
         clearInterval(countdown);
         hideOverlay();
       });
-
-      window.onload = autoZoomTV;
-      window.addEventListener("resize", autoZoomTV);
     </script>
   </body>
 </html>
