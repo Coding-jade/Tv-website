@@ -33,7 +33,6 @@
         overflow: hidden;
       }
 
-      /* Centered iframe that auto-scales to fill the screen */
       iframe {
         position: absolute;
         top: 50%;
@@ -42,58 +41,41 @@
         height: 100vh;
         border: 0;
         transform-origin: center center;
-        transform: translate(-50%, -50%) scale(1.15); /* Default slight zoom to crop black bars */
+        transform: translate(-50%, -50%) scale(1.12);
         transition: transform 0.3s ease;
       }
 
-      /* Full-screen remote-friendly overlay */
+      /* Non-blocking countdown banner at the bottom */
       #start-overlay {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.88);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 9999;
-      }
-
-      #play-btn {
-        padding: 35px 70px;
-        font-size: 36px;
-        font-weight: bold;
-        color: #ffffff;
-        background-color: #e50914;
-        border: 5px solid #ffffff;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.85);
+        border: 3px solid #e50914;
         border-radius: 16px;
+        padding: 20px 45px;
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: bold;
+        text-align: center;
+        z-index: 9999;
         cursor: pointer;
-        outline: none;
-        transition: transform 0.2s ease;
-      }
-
-      #play-btn:focus,
-      #play-btn:hover {
-        transform: scale(1.08);
-        background-color: #ff1e27;
-        box-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.9);
       }
     </style>
   </head>
   <body>
-    <!-- Big Remote Button Overlay -->
-    <div id="start-overlay">
-      <button id="play-btn" autofocus onclick="startTV()">
-        ▶ Watch with Sound
-      </button>
+    <!-- Auto-Hiding 3-Second Countdown Banner -->
+    <div id="start-overlay" onclick="hideOverlay()">
+      Starting TV in <span id="timer">3</span>s...
     </div>
 
     <!-- Full-Screen Auto-Zoomed Video Player -->
     <div class="tv-container">
       <iframe
         id="tv-frame"
-        src="https://jcartoon.top/embed/live/mbc3-live-channel-hd"
+        src="https://jcartoon.top"
         allowfullscreen
         allow="autoplay; fullscreen; picture-in-picture"
         title="قناة MBC 3"
@@ -102,17 +84,16 @@
     </div>
 
     <script>
-      const embedUrl = "https://jcartoon.top/embed/live/mbc3-live-channel-hd";
       const iframe = document.getElementById("tv-frame");
+      const overlay = document.getElementById("start-overlay");
+      const timerText = document.getElementById("timer");
+      let secondsLeft = 3;
 
-      // Automatically calculates screen proportions to fill the entire TV without black bars
       function autoZoomTV() {
         const screenW = window.innerWidth;
         const screenH = window.innerHeight;
         const targetRatio = 16 / 9;
         const currentRatio = screenW / screenH;
-
-        // Base zoom of 1.12 eliminates letterbox/pillarbox borders inside the stream
         let zoomFactor = 1.12;
 
         if (currentRatio > targetRatio) {
@@ -124,20 +105,29 @@
         iframe.style.transform = `translate(-50%, -50%) scale(${zoomFactor.toFixed(2)})`;
       }
 
-      window.onload = function () {
-        document.getElementById("play-btn").focus();
-        autoZoomTV();
-      };
-
-      // Re-adjust zoom automatically if the TV browser changes resolution or fullscreen mode
-      window.addEventListener("resize", autoZoomTV);
-
-      function startTV() {
-        const overlay = document.getElementById("start-overlay");
-        iframe.src = embedUrl;
+      function hideOverlay() {
         overlay.style.display = "none";
-        autoZoomTV();
       }
+
+      // Countdown timer: automatically hides overlay after 3 seconds
+      const countdown = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          timerText.textContent = secondsLeft;
+        } else {
+          clearInterval(countdown);
+          hideOverlay();
+        }
+      }, 1000);
+
+      // Hide immediately if ANY key on the TV remote is pressed
+      document.addEventListener("keydown", () => {
+        clearInterval(countdown);
+        hideOverlay();
+      });
+
+      window.onload = autoZoomTV;
+      window.addEventListener("resize", autoZoomTV);
     </script>
   </body>
 </html>
